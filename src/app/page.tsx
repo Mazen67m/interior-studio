@@ -1,64 +1,111 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from 'react';
+import Sidebar from '@/components/Sidebar';
+import Scene from '@/components/Scene';
+import { useStore } from '@/store/useStore';
+import { Menu, LayoutGrid, Square, Box, RefreshCcw } from 'lucide-react';
 
 export default function Home() {
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const room = useStore(state => state.room);
+  const autoRotate = useStore(state => state.autoRotate);
+  const setAutoRotate = useStore(state => state.setAutoRotate);
+  const setCameraView = useStore(state => state.setCameraView);
+  const currentCameraView = useStore(state => state.cameraView);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', background: 'var(--bg)' }}>
+
+      {/* Sidebar panel */}
+      <div className={`sidebar ${sidebarOpen ? '' : 'collapsed'}`} id="sidebar">
+        <Sidebar />
+      </div>
+
+      {/* 3D Viewer */}
+      <main style={{ flex: 1, position: 'relative', background: 'var(--bg)' }}>
+
+        {/* Top-left: Toggle + Info */}
+        <div style={{
+          position: 'absolute',
+          top: 20,
+          left: 20,
+          zIndex: 20,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+        }}>
+          <button
+            className="ctrl-btn"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            aria-label="Toggle sidebar"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <Menu size={18} />
+          </button>
+
+          <div className="info-pill">
+            <p className="info-pill-title">Studio Preview</p>
+            <p className="info-pill-sub">{room.width.toFixed(1)} m × {room.depth.toFixed(1)} m</p>
+          </div>
         </div>
+
+        {/* 3D scene */}
+        <Scene />
+
+        {/* Bottom center: View controls */}
+        <div style={{
+          position: 'absolute',
+          bottom: 24,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 20,
+        }}>
+          <div className="toolbar-float">
+            <button
+              id="view-top"
+              className={`ctrl-btn ${currentCameraView === 'top' ? 'active' : ''}`}
+              title="Top View"
+              aria-label="Top view"
+              onClick={() => setCameraView('top')}
+            >
+              <LayoutGrid size={16} />
+            </button>
+
+            <button
+              id="view-front"
+              className={`ctrl-btn ${currentCameraView === 'front' ? 'active' : ''}`}
+              title="Front View"
+              aria-label="Front view"
+              onClick={() => setCameraView('front')}
+            >
+              <Square size={16} />
+            </button>
+
+            <button
+              id="view-perspective"
+              className={`ctrl-btn ${currentCameraView === 'perspective' ? 'active' : ''}`}
+              title="Perspective View"
+              aria-label="Perspective view"
+              onClick={() => setCameraView('perspective')}
+            >
+              <Box size={16} />
+            </button>
+
+            <div className="toolbar-divider" />
+
+            <button
+              id="toggle-rotate"
+              className={`ctrl-btn ${autoRotate ? 'active' : ''}`}
+              title={autoRotate ? 'Stop rotation' : 'Auto rotate'}
+              aria-label="Toggle auto rotate"
+              onClick={() => setAutoRotate(!autoRotate)}
+            >
+              <RefreshCcw size={16} className={autoRotate ? 'animate-spin-slow' : ''} />
+            </button>
+          </div>
+        </div>
+
       </main>
     </div>
   );
